@@ -252,3 +252,22 @@ function ConvertTo-JiraTable {
         ($header, $sep, $body) -join "`n"
     }
 }
+
+function ConvertTo-SpongebobCase {
+    param(
+        [Parameter(Position = 0)] [string]$Text,
+        [Parameter(Position = 1)] [int]$Max = 2
+    )
+
+    $run = 0
+    $last = $null
+    -join ($Text.ToCharArray() | ForEach-Object {
+            if (-not [char]::IsLetter($_)) { return $_ }
+            $up = if ($run -ge $Max) { -not $last } else { [bool](Get-Random -Maximum 2) }
+            if ($up -eq $last) { $run++ } else { $run = 1 }
+            $last = $up
+            if ($up) { "$_".ToUpper() } else { "$_".ToLower() }
+        })
+}
+
+Set-Alias spongebob ConvertTo-SpongebobCase
